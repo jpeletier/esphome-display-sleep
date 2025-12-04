@@ -1,0 +1,43 @@
+packages:
+  - !include sleep.yaml          
+
+esphome:
+  name: sleeptest-48484
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+spi:
+  - id: lcd_spi
+    clk_pin: GPIO48
+    mosi_pin: GPIO47
+
+output:
+  # Backlight LED
+  - platform: ledc
+    pin: GPIO38
+    id: display_backlight_output
+    frequency: 100Hz
+
+light:
+  - platform: monochromatic
+    output: display_backlight_output
+    id: display_backlight
+    restore_mode: ALWAYS_ON
+
+display:
+  - platform: mipi_rgb
+    id: device_display
+    model: GUITION-4848S040
+
+logger:
+  hardware_uart: UART0
+
+
+

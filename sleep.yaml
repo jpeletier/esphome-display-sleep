@@ -1,0 +1,52 @@
+esp32:
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      COMPILER_OPTIMIZATION_SIZE: y
+      CONFIG_ESP32S3_DEFAULT_CPU_FREQ_240: "y"
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_SPIRAM_FETCH_INSTRUCTIONS: y
+      CONFIG_SPIRAM_RODATA: y
+
+esphome:
+  name: sleeptest
+  platformio_options:
+    upload_speed: 921600
+  includes:
+    - <esp_sleep.h>
+
+lvgl:
+  on_boot:
+    then:
+      - while:
+          condition:
+            lambda: return true;
+          then:
+            - logger.log: "Display and backlight on"
+            - delay: 10s
+            - light.turn_off: display_backlight
+            - lvgl.pause:
+            - logger.log: "Turned off backlight"
+            - delay: 10s
+            - display.sleep: device_display
+            - logger.log: "Display sleep"
+            - delay: 10s
+            - lambda: |-
+                const uint32_t max_sleep_time = 10;
+                esp_sleep_enable_timer_wakeup(max_sleep_time * 1000000);
+                ESP_LOGI("device-suspend", "I am going to sleep for %d secs\n\n", max_sleep_time);
+                esphome::delay_microseconds_safe(120 * 1000);
+                esp_light_sleep_start();
+                esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
+                ESP_LOGI("device-suspend", "Woke up from light sleep");
+            - delay: 10s
+            - display.wakeup: device_display
+            - lvgl.resume:
+            - logger.log: "Woke up display"
+            - delay: 10s
+            - light.turn_on: display_backlight
+          
+
+
+
